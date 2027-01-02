@@ -223,7 +223,7 @@ describe('login', () => {
     expect(keyring.setPassword).not.toHaveBeenCalled();
   });
 
-  it('should throw `login_denied` when the login is denied', async () => {
+  it('should throw `login_denied` and delete the kept code when the login is denied', async () => {
     fetchMock
       .mockResolvedValueOnce(Response.json(DEVICE_AUTHORIZATION))
       .mockResolvedValueOnce(respondWithDeviceError('access_denied'));
@@ -232,6 +232,7 @@ describe('login', () => {
       LoginDeniedError,
     );
     expect(keyring.setPassword).not.toHaveBeenCalled();
+    expect(readUserConfig()).not.toHaveProperty('pendingDeviceCode');
   });
 
   it('should poll again after a dropped connection, a server error and the rate limit', async () => {
@@ -470,7 +471,23 @@ describe('login', () => {
       writeKeptCode(new Date(Date.now() + 60_000));
     });
 
-    it.each(['access_denied', 'expired_token', 'invalid_grant'])(
+    it('should exit 1 with `login_denied` and delete the kept code when it was denied', async () => {
+      const stdout = captureStdout();
+      fetchMock.mockResolvedValueOnce(respondWithDeviceError('access_denied'));
+
+      const exitCode = await runLogin(['--json', '--no-input']);
+
+      expect(exitCode).toBe(1);
+      expect(JSON.parse(stdout.read())).toMatchObject({
+        error: { code: 'login_denied' },
+      });
+      expect(readRequests().map(request => request.url)).toEqual([
+        `${API_URL}/v1/auth/device/token`,
+      ]);
+      expect(readUserConfig()).toEqual({ apiUrl: API_URL });
+    });
+
+    it.each(['expired_token', 'invalid_grant'])(
       'should keep a new code instead when the kept one answers %s',
       async error => {
         captureStdout();

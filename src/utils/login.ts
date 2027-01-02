@@ -86,6 +86,7 @@ async function fetchApprovedSessionToken(
     }
     switch (error.error) {
       case 'access_denied':
+        deletePendingDeviceAuthorization();
         throw new LoginDeniedError();
       case 'authorization_pending':
         break;
@@ -131,8 +132,8 @@ function fetchDeviceToken(authClient: AuthClient, deviceCode: string) {
   });
 }
 
-// A code that a non-interactive login kept is redeemed first, with one token request.
-// While pending it is shown again. Denied, expired or unknown, it gives way to a new one.
+// A kept code is redeemed first, with one token request.
+// While pending it is shown again, and expired or unknown it gives way to a new one.
 async function fetchSessionToken(
   authClient: AuthClient,
   { isLoginInteractive }: { isLoginInteractive: boolean },
@@ -151,6 +152,8 @@ async function fetchSessionToken(
     }
     switch (error.error) {
       case 'access_denied':
+        deletePendingDeviceAuthorization();
+        throw new LoginDeniedError();
       case 'expired_token':
       case 'invalid_grant':
         break;
