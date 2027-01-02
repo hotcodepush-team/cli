@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/hotcodepush-team/cli/compare/v0.4.1...v0.4.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **login:** say when a login was denied ([#152](https://github.com/hotcodepush-team/cli/issues/152)) ([e0cd0ce](https://github.com/hotcodepush-team/cli/commit/e0cd0ce8264e9c6eb18a90d02659459759ac306a)), refs [#151](https://github.com/hotcodepush-team/cli/issues/151)
+
 ## [0.4.1](https://github.com/hotcodepush-team/cli/compare/v0.4.0...v0.4.1) (2026-11-21)
 
 
